@@ -38,7 +38,21 @@
     }
     button, input, select { font: inherit; }
     button { cursor: pointer; }
-    .app-shell { width: min(1200px, calc(100% - 44px)); margin: 0 auto; padding: 28px 0 54px; }
+    .app-shell { width:min(1180px,calc(100% - 300px)); margin:0 28px 0 264px; padding:28px 0 54px; }
+    .desktop-sidebar { position:fixed; inset:0 auto 0 0; width:236px; display:flex; flex-direction:column; padding:28px 17px 20px; background:rgba(255,254,250,.94); border-right:1px solid var(--line); z-index:5; backdrop-filter:blur(14px); }
+    .sidebar-brand { display:flex; align-items:center; gap:11px; padding:0 7px; }
+    .sidebar-brand-copy h1 { margin:0; font-size:20px; letter-spacing:.08em; line-height:1.2; }
+    .sidebar-brand-copy p { margin:5px 0 0; color:var(--muted); font-size:10px; line-height:1.5; }
+    .sidebar-nav-caption { margin:34px 12px 11px; color:#a0aaa0; font-size:10px; font-weight:800; letter-spacing:.16em; }
+    .desktop-nav { display:grid; width:100%; gap:7px; padding:0; margin:0; border:0; background:transparent; box-shadow:none; }
+    .nav-btn { display:flex; align-items:center; gap:12px; width:100%; padding:12px 13px; border:0; border-radius:13px; background:transparent; color:var(--muted); text-align:left; font-weight:700; font-size:13px; }
+    .nav-btn:hover { background:#f5f7f2; color:var(--green-dark); }
+    .nav-btn.active { background:var(--green-soft); color:var(--green-dark); }
+    .nav-icon { width:22px; text-align:center; font-size:17px; line-height:1; }
+    .sidebar-bottom { margin-top:auto; padding:13px 12px; border-radius:15px; background:#f3f6ef; color:#7c8b7e; font-size:11px; line-height:1.7; }
+    .sidebar-bottom strong { display:block; color:var(--green-dark); font-size:12px; }
+    .topbar .brand { display:none; }
+    .topbar { justify-content:flex-end; }
     .topbar { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:26px; }
     .brand { display:flex; align-items:center; gap:13px; min-width:0; }
     .brand-mark { width:48px; height:48px; border-radius:16px; display:grid; place-items:center; background:var(--green-soft); box-shadow: inset 0 0 0 1px rgba(102,134,108,.12); flex:0 0 auto; }
@@ -163,6 +177,20 @@
     .privacy-list { margin:11px 0 0; padding-left:18px; color:#758276; font-size:11px; line-height:2; }
     .footer { display:flex; justify-content:space-between; gap:12px; margin-top:26px; padding:14px 3px 0; border-top:1px solid rgba(221,227,216,.8); color:#9aa49a; font-size:10px; }
     .mobile-nav { display:none; }
+    .more-dialog { width:min(390px,calc(100% - 28px)); padding:0; border-radius:22px; }
+    .more-dialog-head { display:flex; justify-content:space-between; align-items:center; padding:19px 20px 13px; border-bottom:1px solid var(--line); }
+    .more-dialog-head h3 { margin:0; font-size:16px; }
+    .more-menu { display:grid; gap:8px; padding:14px; }
+    .more-menu-item { display:flex; align-items:center; gap:12px; width:100%; padding:14px; border:1px solid var(--line); border-radius:14px; color:var(--ink); background:#fffefa; text-align:left; font-weight:750; }
+    .more-menu-item > span:first-child { display:grid; place-items:center; width:36px; height:36px; border-radius:11px; background:var(--green-pale); font-size:18px; }
+    .more-menu-item > span:last-child { margin-left:auto; color:var(--muted); }
+    .savings-shortcut { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:18px; padding:17px 20px; background:linear-gradient(110deg,#f2f6ed,#fbf8f0); }
+    .savings-shortcut-main { display:flex; align-items:center; gap:12px; min-width:0; }
+    .savings-shortcut-icon { display:grid; place-items:center; width:42px; height:42px; flex:0 0 auto; border-radius:14px; background:#e5edde; font-size:21px; }
+    .savings-shortcut h3 { margin:0; font-size:14px; }
+    .savings-shortcut p { margin:5px 0 0; color:var(--muted); font-size:11px; }
+    .savings-detail-note { margin-top:16px; line-height:1.9; color:var(--muted); font-size:12px; }
+    .analytics-month { width:100%; max-width:220px; }
     dialog { border:0; border-radius:23px; padding:0; width:min(490px,calc(100% - 28px)); max-height:min(90vh,760px); box-shadow:0 25px 80px rgba(35,52,39,.25); color:var(--ink); background:var(--paper); }
     dialog::backdrop { background:rgba(34,48,37,.38); backdrop-filter:blur(3px); }
     .modal-head { display:flex; justify-content:space-between; align-items:center; padding:21px 23px 14px; border-bottom:1px solid var(--line); }
@@ -254,10 +282,54 @@
       .form-field input, .form-field select { padding:11px 10px; font-size:13px; }
       .toast { bottom:calc(85px + env(safe-area-inset-bottom)); }
     }
+    /* v1.1.0 responsive navigation */
+    @media (max-width:850px) and (min-width:721px) {
+      .desktop-sidebar { width:210px; padding:23px 13px 17px; }
+      .app-shell { width:calc(100% - 252px); margin:0 18px 0 234px; padding-top:19px; }
+      .sidebar-brand-copy h1 { font-size:18px; }
+      .nav-btn { padding:11px 10px; font-size:12px; }
+    }
+    @media (max-width:720px) {
+      body { padding-bottom:calc(78px + env(safe-area-inset-bottom)); }
+      .desktop-sidebar { display:none; }
+      .app-shell { width:calc(100% - 24px); margin:0 auto; padding:14px 0 22px; }
+      .topbar { justify-content:space-between; align-items:flex-start; margin-bottom:17px; }
+      .topbar .brand { display:flex; }
+      .top-actions #quickAddBtn { display:none; }
+      .mobile-nav { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); position:fixed; z-index:10; left:0; right:0; bottom:0; padding:7px 10px calc(7px + env(safe-area-inset-bottom)); background:rgba(255,254,250,.95); border-top:1px solid #e4e9e0; backdrop-filter:blur(14px); }
+      .mobile-nav button { min-width:0; border:0; background:transparent; color:#95a095; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:10px; padding:3px 2px; font-weight:700; }
+      .mobile-nav button span:first-child { font-size:18px; line-height:1.2; }
+      .mobile-nav button.active { color:var(--green-dark); }
+      .mobile-nav .mobile-add { align-self:center; justify-self:center; width:47px; height:47px; margin-top:-21px; border-radius:50%; color:white; background:var(--green); box-shadow:0 5px 15px rgba(70,104,78,.28); gap:0; }
+      .mobile-nav .mobile-add span:first-child { font-size:25px; line-height:1; }
+      .mobile-nav .mobile-add span:last-child { font-size:8px; }
+      .page-heading { align-items:flex-start; }
+      .savings-shortcut { align-items:flex-start; flex-direction:column; }
+      .savings-shortcut > button { align-self:flex-start; }
+      .analytics-month { max-width:none; }
+      .more-dialog { margin:auto auto 86px; }
+    }
     @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; animation:none !important; } }
   </style>
 </head>
 <body>
+  <aside class="desktop-sidebar" aria-label="主要功能選單">
+    <div class="sidebar-brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none"><path d="M8 12.5C8 10.57 9.57 9 11.5 9H30v22H11.5A3.5 3.5 0 0 1 8 27.5v-15Z" fill="#fffefa" stroke="#66866c" stroke-width="1.6"/><path d="M12 14h13M12 18h10M12 22h8" stroke="#9ab69a" stroke-width="1.7" stroke-linecap="round"/><path d="M24.5 24.5c-1.9-4.3.8-8.6 5.7-9.6.6 4.7-1.5 8.6-5.7 9.6Z" fill="#8daf8b"/><path d="M24.5 24.5c1.8-1.7 3.2-3.6 4.6-6" stroke="#fffefa" stroke-width="1.1" stroke-linecap="round"/></svg>
+      </div>
+      <div class="sidebar-brand-copy"><h1>小森記帳</h1><p>把日子過好，也把存款慢慢存好</p></div>
+    </div>
+    <div class="sidebar-nav-caption">MY NOTEBOOK</div>
+    <nav class="desktop-nav" aria-label="主要導覽">
+      <button class="nav-btn active" data-page="overview"><span class="nav-icon">⌂</span>總覽首頁</button>
+      <button class="nav-btn" data-page="ledger"><span class="nav-icon">▤</span>收支明細</button>
+      <button class="nav-btn" data-page="analytics"><span class="nav-icon">▥</span>統計分析</button>
+      <button class="nav-btn" data-page="savings"><span class="nav-icon">🌳</span>存款目標</button>
+      <button class="nav-btn" data-page="settings"><span class="nav-icon">⚙</span>帳本管理</button>
+    </nav>
+    <div class="sidebar-bottom"><strong>🌿 本機保存</strong>帳本只儲存在目前裝置，不會上傳到網站。</div>
+  </aside>
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
@@ -273,17 +345,12 @@
       </div>
     </header>
 
-    <nav class="desktop-nav" aria-label="主要導覽">
-      <button class="nav-btn active" data-page="overview">總覽</button>
-      <button class="nav-btn" data-page="ledger">收支明細</button>
-      <button class="nav-btn" data-page="settings">帳本設定</button>
-    </nav>
 
     <main>
       <section class="page active" id="page-overview">
         <div class="page-heading">
           <div><p class="eyebrow">YOUR LITTLE FINANCE GARDEN</p><h2>今天也好好照顧荷包 🌱</h2><p class="subtext">每一筆小小的紀錄，都是往目標前進的一步。</p></div>
-          <label class="month-control">查看月份 <input type="month" id="monthPicker" aria-label="選擇統計月份"></label>
+          
         </div>
 
         <div class="summary-grid">
@@ -301,30 +368,14 @@
           </article>
         </div>
 
-        <section class="goal-card" aria-labelledby="goalTitle">
-          <div class="goal-title"><div class="goal-illustration">🌳</div><div><h3 id="goalTitle">我的存款小目標</h3><p>讓每個月的結餘慢慢長大</p></div></div>
-          <div class="goal-progress-wrap">
-            <div class="goal-figures"><strong class="goal-current" id="savingTotal">NT$ 0</strong><span class="goal-target" id="goalTargetText">目標尚未設定</span></div>
-            <div class="progress-track" role="progressbar" id="goalProgress" aria-label="存款目標達成率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="goalProgressFill"></div></div>
-            <div class="goal-bottom"><span id="goalHint">從第一筆記帳開始累積</span><strong class="goal-percent" id="goalPercent">—</strong></div>
-          </div>
-          <div class="goal-actions"><button id="editGoalBtn" class="secondary-btn">設定存款目標</button></div>
-        </section>
+        
 
-        <div class="charts-grid">
-          <section class="panel">
-            <div class="panel-head"><div><h3>近 6 個月收支趨勢</h3><p>看看每個月收入與支出的變化</p></div><span class="panel-tag">近半年</span></div>
-            <div class="bar-chart" id="sixMonthChart" aria-label="近六個月收入支出長條圖"></div>
-            <div class="chart-legend"><span><i class="legend-dot" style="background:#8daf8b"></i>收入</span><span><i class="legend-dot" style="background:#d6aa8e"></i>支出</span></div>
-          </section>
-          <section class="panel category-panel">
-            <div class="panel-head"><div><h3>本月類別分布</h3><p id="donutMonthLabel">收入與支出的組成</p></div><span class="panel-tag">分類圓餅</span></div>
-            <div class="donuts-wrap">
-              <div class="donut-block"><div class="donut-heading">收入分類</div><div class="donut" id="incomeDonut"><div class="donut-center"><strong>NT$ 0</strong><span>總收入</span></div></div><div class="legend-list" id="incomeLegend"></div></div>
-              <div class="donut-block"><div class="donut-heading">支出分類</div><div class="donut" id="expenseDonut"><div class="donut-center"><strong>NT$ 0</strong><span>總支出</span></div></div><div class="legend-list" id="expenseLegend"></div></div>
-            </div>
-          </section>
-        </div>
+        
+
+        <section class="panel savings-shortcut">
+          <div class="savings-shortcut-main"><div class="savings-shortcut-icon">🌳</div><div><h3>讓存款目標陪你慢慢前進</h3><p>查看累計存款、目標金額與達成進度。</p></div></div>
+          <button class="secondary-btn" data-goto="savings">查看存款目標 →</button>
+        </section>
 
         <section class="panel recent-panel">
           <div class="panel-head"><div><h3>最近的記帳</h3><p>最近 5 筆收支紀錄</p></div><button class="quiet-btn" data-goto="ledger">查看全部 →</button></div>
@@ -347,10 +398,47 @@
         </section>
       </section>
 
+      <section class="page" id="page-analytics">
+        <div class="page-heading">
+          <div><p class="eyebrow">YOUR FINANCE INSIGHTS</p><h2>統計分析</h2><p class="subtext">用圖表看見收支變化，找出每月的金錢流向。</p></div>
+          <label class="month-control analytics-month">查看月份 <input type="month" id="monthPicker" aria-label="選擇分析月份"></label>
+        </div>
+        <div class="charts-grid">
+          <section class="panel">
+            <div class="panel-head"><div><h3>近 6 個月收支趨勢</h3><p>看看每個月收入與支出的變化</p></div><span class="panel-tag">近半年</span></div>
+            <div class="bar-chart" id="sixMonthChart" aria-label="近六個月收入支出長條圖"></div>
+            <div class="chart-legend"><span><i class="legend-dot" style="background:#8daf8b"></i>收入</span><span><i class="legend-dot" style="background:#d6aa8e"></i>支出</span></div>
+          </section>
+          <section class="panel category-panel">
+            <div class="panel-head"><div><h3>本月類別分布</h3><p id="donutMonthLabel">收入與支出的組成</p></div><span class="panel-tag">分類圓餅</span></div>
+            <div class="donuts-wrap">
+              <div class="donut-block"><div class="donut-heading">收入分類</div><div class="donut" id="incomeDonut"><div class="donut-center"><strong>NT$ 0</strong><span>總收入</span></div></div><div class="legend-list" id="incomeLegend"></div></div>
+              <div class="donut-block"><div class="donut-heading">支出分類</div><div class="donut" id="expenseDonut"><div class="donut-center"><strong>NT$ 0</strong><span>總支出</span></div></div><div class="legend-list" id="expenseLegend"></div></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="page" id="page-savings">
+        <div class="page-heading"><div><p class="eyebrow">YOUR SAVINGS JOURNEY</p><h2>存款目標</h2><p class="subtext">把每個月的結餘累積起來，朝自己的目標前進。</p></div></div>
+        <section class="goal-card" aria-labelledby="goalTitle">
+          <div class="goal-title"><div class="goal-illustration">🌳</div><div><h3 id="goalTitle">我的存款小目標</h3><p>讓每個月的結餘慢慢長大</p></div></div>
+          <div class="goal-progress-wrap">
+            <div class="goal-figures"><strong class="goal-current" id="savingTotal">NT$ 0</strong><span class="goal-target" id="goalTargetText">目標尚未設定</span></div>
+            <div class="progress-track" role="progressbar" id="goalProgress" aria-label="存款目標達成率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="goalProgressFill"></div></div>
+            <div class="goal-bottom"><span id="goalHint">從第一筆記帳開始累積</span><strong class="goal-percent" id="goalPercent">—</strong></div>
+          </div>
+          <div class="goal-actions"><button id="editGoalBtn" class="secondary-btn">設定存款目標</button></div>
+        </section>
+        <section class="panel savings-detail-note">
+          <h3 style="margin:0 0 7px;color:var(--ink);font-size:15px">🌱 存款如何累計？</h3>
+          <p style="margin:0">累計存款以這本帳本的所有收入減去所有支出自動計算。每新增、修改或刪除一筆紀錄，存款數字與達成率都會同步更新。若要計入開始記帳前的存款，請先將期初存款作為一筆收入紀錄。</p>
+        </section>
+      </section>
+
       <section class="page" id="page-settings">
-        <div class="page-heading"><div><p class="eyebrow">YOUR PERSONAL NOTEBOOK</p><h2>帳本設定</h2><p class="subtext">管理存款目標、備份資料，安心保管每一筆紀錄。</p></div></div>
+        <div class="page-heading"><div><p class="eyebrow">YOUR PERSONAL NOTEBOOK</p><h2>帳本管理</h2><p class="subtext">備份、還原與管理你的本機帳本資料。</p></div></div>
         <div class="settings-grid">
-          <section class="settings-card"><h3>🌱 存款目標</h3><p>存款目標可以隨時調整。累計存款會依照所有已記錄的收入減支出自動計算。</p><div class="goal-input-row"><input type="number" min="0" step="1" id="settingsGoalInput" placeholder="輸入目標金額（例如 100000）"><button class="primary-btn" id="saveSettingsGoal">儲存目標</button></div><div class="note-box">目前累計結餘：<strong id="settingsSavingTotal">NT$ 0</strong><br>此金額以本帳本的全部紀錄加總，不含未輸入的期初存款。</div></section>
           <section class="settings-card"><h3>📦 匯入／匯出帳本</h3><p>建議定期匯出 JSON 備份。換手機或換電腦時，將備份檔匯入即可還原紀錄與存款目標。</p><div class="settings-actions"><button class="primary-btn" id="exportJsonBtn">下載完整備份 JSON</button><button class="secondary-btn" id="exportCsvBtn">匯出 CSV 明細</button></div><div style="height:10px"></div><div class="settings-actions"><button class="secondary-btn" id="importJsonBtn">匯入 JSON 備份</button><button class="secondary-btn" id="importCsvBtn">匯入 CSV 明細</button></div><div class="note-box">匯入會<strong>取代目前帳本紀錄</strong>。JSON 會一併還原目標金額；CSV 僅匯入收支紀錄，保留目前目標。匯入前請先備份。</div><input type="file" id="jsonFileInput" accept=".json,application/json" hidden><input type="file" id="csvFileInput" accept=".csv,text/csv" hidden></section>
           <section class="settings-card privacy-card"><h3>🔒 資料與隱私</h3><p>小森記帳採用本機優先設計，不建立會員、不連接雲端資料庫，也不會把帳本資料傳送到伺服器。</p><ul class="privacy-list"><li>資料保存在目前瀏覽器的本機儲存空間。</li><li>不同裝置、不同瀏覽器的資料彼此獨立。</li><li>清除瀏覽器資料或更換裝置前，請先匯出備份。</li><li>本機資料不是加密保險箱，請妥善保管裝置。</li></ul></section>
           <section class="settings-card"><h3>📱 安裝到手機／電腦</h3><p>將此工具部署至支援 HTTPS 的免費靜態網站空間後，即可安裝成 PWA，並在離線時開啟已快取的介面。</p><div class="note-box"><strong>iPhone／iPad：</strong>使用 Safari 開啟網址 → 分享 → 加入主畫面。<br><strong>Android：</strong>使用 Chrome 開啟網址 → 選單 → 安裝應用程式／加到主畫面。<br><strong>電腦：</strong>使用支援 PWA 的瀏覽器，點網址列的安裝圖示或瀏覽器選單。</div></section>
@@ -360,7 +448,20 @@
     <footer class="footer"><span>小森記帳 · 把日常收支，慢慢整理成喜歡的生活。</span><span>資料僅儲存在目前裝置 · 離線優先設計</span></footer>
   </div>
 
-  <nav class="mobile-nav" aria-label="手機主要導覽"><button class="active" data-page="overview"><span>⌂</span><span>總覽</span></button><button data-page="ledger"><span>▤</span><span>明細</span></button><button data-page="settings"><span>⚙</span><span>設定</span></button></nav>
+  <nav class="mobile-nav" aria-label="手機主要導覽">
+    <button class="active" data-page="overview"><span>⌂</span><span>總覽</span></button>
+    <button data-page="ledger"><span>▤</span><span>明細</span></button>
+    <button class="mobile-add" id="mobileQuickAddBtn" aria-label="新增記帳"><span>＋</span><span>記一筆</span></button>
+    <button data-page="analytics"><span>▥</span><span>分析</span></button>
+    <button id="mobileMoreBtn" aria-haspopup="dialog" aria-controls="moreDialog"><span>•••</span><span>更多</span></button>
+  </nav>
+  <dialog id="moreDialog" class="more-dialog" aria-labelledby="moreDialogTitle">
+    <div class="more-dialog-head"><h3 id="moreDialogTitle">更多功能</h3><button class="modal-close" type="button" data-close="moreDialog" aria-label="關閉">×</button></div>
+    <div class="more-menu">
+      <button class="more-menu-item" data-page="savings"><span>🌳</span><span>存款目標</span><span>→</span></button>
+      <button class="more-menu-item" data-page="settings"><span>📦</span><span>帳本管理</span><span>→</span></button>
+    </div>
+  </dialog>
 
   <dialog id="recordDialog">
     <div class="modal-head"><h3 id="recordDialogTitle">新增一筆紀錄</h3><button class="modal-close" type="button" data-close="recordDialog" aria-label="關閉">×</button></div>
@@ -451,14 +552,19 @@
       }
       function iconFor(r) { return r.type === 'income' ? '↗' : ({'餐飲':'🍚','交通':'🚲','日用品':'🧺','購物':'🛍️','居家':'🏡','家庭':'🌷','娛樂':'🎈','醫療':'🌿','教育':'📚','帳單':'🧾','旅遊':'🚃'}[r.category] || '✿'); }
       function navigate(page) {
+        const allowedPages = ['overview','ledger','analytics','savings','settings'];
+        if (!allowedPages.includes(page)) return;
         document.querySelectorAll('.page').forEach(el => el.classList.toggle('active', el.id === `page-${page}`));
         document.querySelectorAll('[data-page]').forEach(el => el.classList.toggle('active', el.dataset.page === page));
+        $('mobileMoreBtn').classList.toggle('active', page === 'savings' || page === 'settings');
+        if ($('moreDialog').open) $('moreDialog').close();
         if (page === 'ledger') renderLedger();
-        if (page === 'settings') renderSettings();
+        if (page === 'analytics') renderAnalytics();
+        if (page === 'savings') renderSavings();
         window.scrollTo({ top:0, behavior:'smooth' });
       }
       function renderOverview() {
-        const ym = $('monthPicker').value || currentMonthString();
+        const ym = currentMonthString();
         const monthly = data.records.filter(r => r.date.startsWith(ym));
         const totals = getTotals(monthly); const balance = totals.income - totals.expense;
         const incomeCount = monthly.filter(r => r.type === 'income').length;
@@ -466,8 +572,15 @@
         $('monthIncome').textContent = money(totals.income); $('monthExpense').textContent = money(totals.expense);
         $('monthBalance').textContent = money(balance); $('monthBalance').className = `summary-value ${balance < 0 ? 'negative' : 'positive'}`;
         $('incomeCount').textContent = `${incomeCount} 筆收入`; $('expenseCount').textContent = `${expenseCount} 筆支出`;
-        renderGoal(); renderSixMonthChart(); renderDonuts(ym, monthly); renderRecent();
+        renderRecent();
       }
+      function renderAnalytics() {
+        const ym = $('monthPicker').value || currentMonthString();
+        const monthly = data.records.filter(r => r.date.startsWith(ym));
+        renderSixMonthChart();
+        renderDonuts(ym, monthly);
+      }
+      function renderSavings() { renderGoal(); }
       function renderGoal() {
         const saved = cumulativeSavings(); const goal = data.goal;
         $('savingTotal').textContent = money(saved);
@@ -544,8 +657,12 @@
         if (!rows.length) $('mobileRecordList').innerHTML='<div class="empty-state"><div class="empty-icon">🔎</div>找不到符合條件的紀錄，試試清除篩選。</div>';
         if (!rows.length) $('ledgerTableBody').innerHTML='<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">🔎</div>找不到符合條件的紀錄，試試清除篩選。</div></td></tr>';
       }
-      function renderSettings() { $('settingsGoalInput').value=data.goal||''; $('settingsSavingTotal').textContent=money(cumulativeSavings()); }
-      function refreshAll() { renderOverview(); if ($('page-ledger').classList.contains('active')) renderLedger(); if ($('page-settings').classList.contains('active')) renderSettings(); }
+      function refreshAll() {
+        renderOverview();
+        renderAnalytics();
+        renderSavings();
+        if ($('page-ledger').classList.contains('active')) renderLedger();
+      }
 
       function populateCategorySelect(type, value='') {
         const categories=type==='income'?INCOME_CATEGORIES:EXPENSE_CATEGORIES;
@@ -621,11 +738,13 @@
 
       document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',()=>navigate(btn.dataset.page)));
       document.querySelectorAll('[data-goto]').forEach(btn=>btn.addEventListener('click',()=>navigate(btn.dataset.goto)));
-      $('quickAddBtn').addEventListener('click',()=>openRecordDialog()); $('ledgerAddBtn').addEventListener('click',()=>openRecordDialog());
-      $('monthPicker').value=currentMonthString(); $('monthPicker').addEventListener('change',renderOverview);
+      $('quickAddBtn').addEventListener('click',()=>openRecordDialog());
+      $('mobileQuickAddBtn').addEventListener('click',()=>openRecordDialog());
+      $('ledgerAddBtn').addEventListener('click',()=>openRecordDialog());
+      $('mobileMoreBtn').addEventListener('click',()=>$('moreDialog').showModal());
+      $('monthPicker').value=currentMonthString(); $('monthPicker').addEventListener('change',renderAnalytics);
       $('editGoalBtn').addEventListener('click',()=>{ $('goalAmountInput').value=data.goal||''; $('goalDialog').showModal(); setTimeout(()=>$('goalAmountInput').focus(),50); });
       $('goalForm').addEventListener('submit',e=>{ e.preventDefault(); const input=$('goalAmountInput'); if(input.value===''||Number(input.value)<0){input.focus();return;} setGoal(input.value); $('goalDialog').close(); });
-      $('saveSettingsGoal').addEventListener('click',()=>{ const input=$('settingsGoalInput'); if(input.value===''||Number(input.value)<0){showToast('請輸入 0 或正整數目標金額');return;} setGoal(input.value); });
       document.querySelectorAll('.type-switch button').forEach(btn=>btn.addEventListener('click',()=>setRecordType(btn.dataset.type)));
       $('recordForm').addEventListener('submit',e=>{
         e.preventDefault(); const amount=Number($('recordAmount').value); const item=$('recordItem').value.trim();
@@ -645,7 +764,7 @@
       window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredInstallPrompt=e; document.body.classList.add('install-available'); $('installBtn').hidden=false; });
       $('installBtn').addEventListener('click',async()=>{ if(!deferredInstallPrompt)return; deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt=null; $('installBtn').hidden=true; });
       if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
-      renderOverview(); renderLedger();
+      renderOverview(); renderAnalytics(); renderSavings(); renderLedger();
     })();
   </script>
 </body>
