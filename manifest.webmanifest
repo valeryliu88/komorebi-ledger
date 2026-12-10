@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "小森記帳｜日常收支與存款目標",
+  "short_name": "小森記帳",
+  "description": "日式清新風格的本機記帳工具。記錄收支、追蹤存款目標，支援離線使用。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f7f2",
+  "theme_color": "#edf3e9",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
