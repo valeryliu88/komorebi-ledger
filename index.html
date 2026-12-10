@@ -282,6 +282,11 @@
       .form-field input, .form-field select { padding:11px 10px; font-size:13px; }
       .toast { bottom:calc(85px + env(safe-area-inset-bottom)); }
     }
+    /* v1.1.1: keep the desktop sidebar navigation vertical after legacy styles */
+    .desktop-sidebar .desktop-nav { display:grid; grid-template-columns:1fr; width:100%; gap:7px; padding:0; margin:0; border:0; background:transparent; box-shadow:none; }
+    .desktop-sidebar .nav-btn { display:flex; align-items:center; justify-content:flex-start; width:100%; text-align:left; color:var(--muted); background:transparent; padding:12px 13px; border:0; border-radius:13px; }
+    .desktop-sidebar .nav-btn.active { color:var(--green-dark); background:var(--green-soft); }
+    .topbar { justify-content:flex-end; }
     /* v1.1.0 responsive navigation */
     @media (max-width:850px) and (min-width:721px) {
       .desktop-sidebar { width:210px; padding:23px 13px 17px; }
