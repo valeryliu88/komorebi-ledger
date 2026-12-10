@@ -75,3 +75,16 @@ python -m http.server 8000
 - `icons/`：PWA 圖示。
 - `.github/workflows/deploy-pages.yml`：GitHub Pages 自動部署。
 - `CHANGELOG.md`、`VERSION`：版本管理。
+
+
+## v1.1.0 介面導覽
+
+- 電腦：左側固定功能選單。
+- 手機：底部快速導覽，存款目標與帳本管理收在「更多」。
+- 總覽：本月收入、支出、結餘與最近紀錄。
+- 收支明細：搜尋、篩選、修改與刪除。
+- 統計分析：近六個月收支趨勢與指定月份分類圖。
+- 存款目標：累計金額、目標與達成進度。
+- 帳本管理：JSON／CSV 匯入匯出與隱私說明。
+
+此版本保留 `komorebi-ledger-data-v1` 儲存鍵與原始紀錄格式，不會清除既有帳本。
