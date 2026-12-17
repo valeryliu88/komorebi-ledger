@@ -282,6 +282,35 @@
       .form-field input, .form-field select { padding:11px 10px; font-size:13px; }
       .toast { bottom:calc(85px + env(safe-area-inset-bottom)); }
     }
+    /* v1.1.2: keep the records list within the available viewport */
+    #page-ledger .panel {
+      max-height:min(60vh,560px);
+      overflow-y:auto;
+      overscroll-behavior:contain;
+      scrollbar-gutter:stable;
+    }
+    #page-ledger .table-wrap { overflow-x:auto; }
+    dialog#recordDialog {
+      max-height:min(88dvh,720px);
+      overflow-y:auto;
+      overscroll-behavior:contain;
+    }
+    @media (max-width:720px) {
+      #page-ledger .panel {
+        max-height:min(54dvh,460px);
+        min-height:180px;
+        padding-bottom:12px;
+      }
+      dialog#recordDialog {
+        width:calc(100% - 24px);
+        max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+        margin:auto;
+      }
+      dialog#recordDialog .modal-body {
+        padding-bottom:max(16px,env(safe-area-inset-bottom));
+      }
+    }
+
     /* v1.1.1: keep the desktop sidebar navigation vertical after legacy styles */
     .desktop-sidebar .desktop-nav { display:grid; grid-template-columns:1fr; width:100%; gap:7px; padding:0; margin:0; border:0; background:transparent; box-shadow:none; }
     .desktop-sidebar .nav-btn { display:flex; align-items:center; justify-content:flex-start; width:100%; text-align:left; color:var(--muted); background:transparent; padding:12px 13px; border:0; border-radius:13px; }
@@ -501,6 +530,7 @@
       let toastTimer = null;
       let deferredInstallPrompt = null;
       let selectedType = 'expense';
+      let recordDialogContext = { page:'overview', scrollY:0, opener:null };
 
       function localDateString(date = new Date()) {
         const y = date.getFullYear(); const m = String(date.getMonth() + 1).padStart(2, '0'); const d = String(date.getDate()).padStart(2, '0');
@@ -681,6 +711,11 @@
         populateCategorySelect(type);
       }
       function openRecordDialog(record=null) {
+        recordDialogContext = {
+          page: document.querySelector('.page.active')?.id.replace('page-','') || 'overview',
+          scrollY: window.scrollY,
+          opener: document.activeElement
+        };
         $('recordForm').reset(); $('recordId').value=record?record.id:'';
         $('recordDialogTitle').textContent=record?'編輯紀錄':'新增一筆紀錄';
         setRecordType(record?record.type:'expense');
@@ -688,7 +723,26 @@
         $('recordAmount').value=record?record.amount:''; $('recordItem').value=record?record.item:'';
         if(record) populateCategorySelect(record.type,record.category);
         $('recordDialog').showModal();
-        setTimeout(()=>record?$('recordItem').focus():$('recordDate').focus(),50);
+        // On phones, avoid auto-focusing a date/number field and opening the keyboard,
+        // which can shift the viewport behind the modal.
+        if (!window.matchMedia('(max-width:720px)').matches) {
+          setTimeout(()=>record?$('recordItem').focus({preventScroll:true}):$('recordDate').focus({preventScroll:true}),50);
+        }
+      }
+      function restoreRecordDialogContext() {
+        const page = recordDialogContext.page;
+        const pageElement = $(`page-${page}`);
+        if (pageElement) {
+          document.querySelectorAll('.page').forEach(el => el.classList.toggle('active', el === pageElement));
+          document.querySelectorAll('[data-page]').forEach(el => el.classList.toggle('active', el.dataset.page === page));
+          $('mobileMoreBtn').classList.toggle('active', page === 'savings' || page === 'settings');
+        }
+        const opener = recordDialogContext.opener;
+        const scrollY = recordDialogContext.scrollY;
+        requestAnimationFrame(() => {
+          if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus({preventScroll:true});
+          window.scrollTo({top:scrollY, left:0, behavior:'instant'});
+        });
       }
       function editRecord(recordId) { const rec=data.records.find(r=>r.id===recordId); if(rec) openRecordDialog(rec); }
       function deleteRecord(recordId) {
@@ -757,7 +811,13 @@
         const record=validRecord({id:$('recordId').value||id(),type:selectedType,date:$('recordDate').value,item,category:$('recordCategory').value,amount,createdAt:new Date().toISOString()});
         if(!record){showToast('請確認日期、項目、類別與金額');return;}
         const index=data.records.findIndex(r=>r.id===record.id); if(index>=0)data.records[index]=record;else data.records.push(record);
-        saveData(); $('recordDialog').close(); refreshAll(); showToast(index>=0?'紀錄已更新':'新增紀錄成功');
+        saveData();
+        $('recordDialog').close();
+        refreshAll();
+        // Keep the user on the page where the add/edit dialog was opened.
+        // Closing a native dialog can restore focus and unexpectedly scroll mobile browsers.
+        restoreRecordDialogContext();
+        showToast(index>=0?'紀錄已更新':'新增紀錄成功');
       });
       document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>$(btn.dataset.close).close()));
       document.addEventListener('click',e=>{ const edit=e.target.closest('[data-edit]'); const del=e.target.closest('[data-delete]'); if(edit)editRecord(edit.dataset.edit); if(del)deleteRecord(del.dataset.delete); });
