@@ -741,7 +741,7 @@
         const scrollY = recordDialogContext.scrollY;
         requestAnimationFrame(() => {
           if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus({preventScroll:true});
-          window.scrollTo({top:scrollY, left:0, behavior:'instant'});
+          window.scrollTo(0, scrollY);
         });
       }
       function editRecord(recordId) { const rec=data.records.find(r=>r.id===recordId); if(rec) openRecordDialog(rec); }
