@@ -222,6 +222,11 @@
     .category-manager-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
     .category-manager-row { display:flex; justify-content:space-between; align-items:center; gap:8px; min-width:0; padding:9px 10px; background:#f7f8f4; border:1px solid #edf0e9; border-radius:12px; }
     .category-manager-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; font-weight:700; }
+    .category-sort-help { display:block; color:var(--muted); font-size:10px; margin:0 0 10px; }
+    .category-drag-handle { flex:0 0 auto; width:28px; height:30px; display:grid; place-items:center; border:0; border-radius:8px; background:transparent; color:#8d9b8e; font-size:17px; line-height:1; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; }
+    .category-drag-handle:active { cursor:grabbing; background:#e9eee5; }
+    .category-manager-row.is-dragging { opacity:.45; border-style:dashed; }
+    .category-manager-row.drop-target { border-color:#9ab69a; background:#edf4e9; }
     .category-manager-actions { display:flex; flex:0 0 auto; gap:3px; }
     .category-manager-actions button { border:0; background:transparent; color:var(--muted); padding:5px 7px; border-radius:7px; font-size:11px; }
     .category-manager-actions button:hover { background:#e9eee5; color:var(--green-dark); }
@@ -510,6 +515,7 @@
               <input id="newCategoryName" type="text" maxlength="30" placeholder="輸入新類別名稱" aria-label="新類別名稱" required>
               <button type="submit" class="primary-btn">＋ 新增類別</button>
             </form>
+            <span class="category-sort-help">按住每個分類左側的拖曳圖示，即可調整顯示順序。</span>
             <div id="categoryManagerList" class="category-manager-list"></div>
             <div class="note-box">刪除已使用的類別時，原有紀錄會自動改歸到「其他支出／其他收入」或可用的其他類別，不會刪除帳目本身。</div>
           </section>
@@ -789,7 +795,54 @@
       function renderCategoryManager() {
         document.querySelectorAll('[data-category-type]').forEach(button => button.classList.toggle('active', button.dataset.categoryType === activeCategoryType));
         const list = getCategories(activeCategoryType);
-        $('categoryManagerList').innerHTML = list.length ? list.map(category => `<div class="category-manager-row"><span class="category-manager-name" title="${escapeText(category)}">${escapeText(category)}</span><span class="category-manager-actions"><button type="button" data-category-edit="${escapeText(category)}">修改</button><button type="button" class="category-delete" data-category-delete="${escapeText(category)}">刪除</button></span></div>`).join('') : '<div class="category-empty">尚未建立類別</div>';
+        $('categoryManagerList').innerHTML = list.length ? list.map(category => `<div class="category-manager-row" data-category-row data-category-value="${escapeText(category)}"><button type="button" class="category-drag-handle" data-category-drag aria-label="拖曳排序：${escapeText(category)}" title="按住拖曳排序">⠿</button><span class="category-manager-name" title="${escapeText(category)}">${escapeText(category)}</span><span class="category-manager-actions"><button type="button" data-category-edit="${escapeText(category)}">修改</button><button type="button" class="category-delete" data-category-delete="${escapeText(category)}">刪除</button></span></div>`).join('') : '<div class="category-empty">尚未建立類別</div>';
+      }
+      let categoryDragState = null;
+      function finishCategoryDrag(saveOrder = true) {
+        const state = categoryDragState;
+        if (!state) return;
+        categoryDragState = null;
+        state.row.classList.remove('is-dragging');
+        $('categoryManagerList').querySelectorAll('.drop-target').forEach(row => row.classList.remove('drop-target'));
+        if (state.moved && saveOrder) {
+          data.categories[activeCategoryType] = [...$('categoryManagerList').querySelectorAll('[data-category-value]')].map(row => row.dataset.categoryValue);
+          saveData();
+          refreshAll();
+          showToast('分類順序已更新');
+        }
+        try { state.handle.releasePointerCapture(state.pointerId); } catch (error) {}
+      }
+      function onCategoryPointerDown(event) {
+        const handle = event.target.closest('[data-category-drag]');
+        if (!handle || event.button !== 0 || categoryDragState) return;
+        const row = handle.closest('[data-category-row]');
+        if (!row) return;
+        categoryDragState = { pointerId:event.pointerId, handle, row, startX:event.clientX, startY:event.clientY, moved:false };
+        try { handle.setPointerCapture(event.pointerId); } catch (error) {}
+        event.preventDefault();
+      }
+      function onCategoryPointerMove(event) {
+        const state = categoryDragState;
+        if (!state || state.pointerId !== event.pointerId) return;
+        const distance = Math.hypot(event.clientX - state.startX, event.clientY - state.startY);
+        if (!state.moved && distance < 5) return;
+        state.moved = true;
+        event.preventDefault();
+        state.row.classList.add('is-dragging');
+        const element = document.elementFromPoint(event.clientX, event.clientY);
+        const target = element?.closest?.('[data-category-row]');
+        if (!target || target === state.row || target.parentElement !== $('categoryManagerList')) return;
+        const rect = target.getBoundingClientRect();
+        const insertBefore = event.clientY < rect.top + rect.height / 2;
+        target.classList.add('drop-target');
+        $('categoryManagerList').querySelectorAll('[data-category-row]').forEach(row => {
+          if (row !== target) row.classList.remove('drop-target');
+        });
+        $('categoryManagerList').insertBefore(state.row, insertBefore ? target : target.nextSibling);
+      }
+      function onCategoryPointerUp(event) {
+        if (!categoryDragState || categoryDragState.pointerId !== event.pointerId) return;
+        finishCategoryDrag(true);
       }
       function addCategory(name) {
         const value = String(name || '').trim();
@@ -842,7 +895,12 @@
       }
       function parseSpeechAmount(transcript) {
         const text = String(transcript || '').replace(/[０-９]/g, char => String.fromCharCode(char.charCodeAt(0) - 0xFEE0));
-        let match = text.match(/([零〇一二兩三四五六七八九十百千萬億]+)\s*(?:新臺幣|新台幣|台幣|元|塊(?:錢)?|圓)/);
+        let match = text.match(/([0-9][0-9,，]*(?:\.[0-9]+)?)\s*(萬|千|百)(?:\s*(?:新臺幣|新台幣|台幣|元|塊(?:錢)?|圓))?/);
+        if (match) {
+          const multiplier = match[2] === '萬' ? 10000 : match[2] === '千' ? 1000 : 100;
+          return { amount: Number(match[1].replace(/[,，]/g,'')) * multiplier, raw: match[0] };
+        }
+        match = text.match(/([零〇一二兩三四五六七八九十百千萬億]+)\s*(?:新臺幣|新台幣|台幣|元|塊(?:錢)?|圓)/);
         if (match) return { amount: chineseNumberValue(match[1]), raw: match[0] };
         match = text.match(/([0-9][0-9,，]*(?:\.[0-9]+)?)\s*(?:新臺幣|新台幣|台幣|元|塊(?:錢)?|圓)/);
         if (match) return { amount: Number(match[1].replace(/[,，]/g,'')), raw: match[0] };
@@ -884,7 +942,27 @@
         return categories.find(category => category.includes('其他')) || categories[0];
       }
       function parseSpokenDate(transcript, baseDate = new Date()) {
-        const text = String(transcript || '').replace(/\s+/g, '');
+        const text = String(transcript || '').replace(/[０-９]/g, char => String.fromCharCode(char.charCodeAt(0) - 0xFEE0)).replace(/\s+/g, '');
+        const currentYear = baseDate.getFullYear();
+        const toDateString = (year, month, day) => {
+          if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return '';
+          if (month < 1 || month > 12 || day < 1 || day > 31) return '';
+          const date = new Date(year, month - 1, day);
+          if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return '';
+          return localDateString(date);
+        };
+        const yearMatch = text.match(/(\d{2,4})年(\d{1,2})月(\d{1,2})(?:日|號)?/);
+        if (yearMatch) {
+          let year = Number(yearMatch[1]);
+          if (year < 1000) year += 1911;
+          return toDateString(year, Number(yearMatch[2]), Number(yearMatch[3]));
+        }
+        const numericMonthDay = text.match(/(\d{1,2})月(\d{1,2})(?:日|號)/);
+        if (numericMonthDay) return toDateString(currentYear, Number(numericMonthDay[1]), Number(numericMonthDay[2]));
+        const chineseMonthDay = text.match(/([零〇一二兩三四五六七八九十百]+)月([零〇一二兩三四五六七八九十百]+)(?:日|號)/);
+        if (chineseMonthDay) return toDateString(currentYear, chineseNumberValue(chineseMonthDay[1]), chineseNumberValue(chineseMonthDay[2]));
+        const slashDate = text.match(/(?:^|[^0-9])(\d{1,2})\/(\d{1,2})(?:日)?/);
+        if (slashDate) return toDateString(currentYear, Number(slashDate[1]), Number(slashDate[2]));
         const relativeDates = [
           { pattern: /大前天/, offset: -3 },
           { pattern: /前天|前日/, offset: -2 },
@@ -895,7 +973,7 @@
         ];
         const matched = relativeDates.find(entry => entry.pattern.test(text));
         if (!matched) return '';
-        const date = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+        const date = new Date(currentYear, baseDate.getMonth(), baseDate.getDate());
         date.setDate(date.getDate() + matched.offset);
         return localDateString(date);
       }
@@ -906,6 +984,9 @@
           .replace(/^(?:請幫我|幫我|我想|我要|請|幫忙)\s*/,'')
           .replace(/(?:記一筆|記帳|記錄一筆|紀錄一筆|新增紀錄)/g,' ')
           .replace(/(?:大前天|前天|前日|昨天|昨日|今天早上|今天下午|今天晚上|今天|今日|明天|明日|後天|今早|昨晚)/g,' ')
+          .replace(/(?:\d{2,4}年)?\d{1,2}月\d{1,2}(?:日|號)/g,' ')
+          .replace(/\d{1,2}\/\d{1,2}/g,' ')
+          .replace(/[零〇一二兩三四五六七八九十百]+月[零〇一二兩三四五六七八九十百]+(?:日|號)/g,' ')
           .replace(/(?:花了|花費|買了|買|支付|付了|消費|支出|收入|收到|領到|賺了|入帳|存入|記下)/g,' ')
           .replace(/(?:新臺幣|新台幣|台幣|元|塊錢|塊|圓|總共|共計|金額|是)/g,' ')
           .replace(/[，,。.!！?？]/g,' ')
@@ -1104,6 +1185,10 @@
       document.querySelectorAll('.type-switch button').forEach(btn=>btn.addEventListener('click',()=>setRecordType(btn.dataset.type)));
       $('voiceInputBtn').addEventListener('click',startVoiceInput);
       $('categoryForm').addEventListener('submit',e=>{ e.preventDefault(); const input=$('newCategoryName'); if(addCategory(input.value)) input.value=''; });
+      $('categoryManagerList').addEventListener('pointerdown',onCategoryPointerDown);
+      $('categoryManagerList').addEventListener('pointermove',onCategoryPointerMove);
+      $('categoryManagerList').addEventListener('pointerup',onCategoryPointerUp);
+      $('categoryManagerList').addEventListener('pointercancel',onCategoryPointerUp);
       document.querySelectorAll('[data-category-type]').forEach(btn=>btn.addEventListener('click',()=>{ activeCategoryType=btn.dataset.categoryType; renderCategoryManager(); }));
       $('recordDialog').addEventListener('close',stopVoiceInput);
       $('recordForm').addEventListener('submit',e=>{
