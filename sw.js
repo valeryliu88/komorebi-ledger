@@ -1,4 +1,4 @@
-const CACHE_NAME = 'komorebi-ledger-shell-v1.1.2';
+const CACHE_NAME = 'komorebi-ledger-shell-v1.2.0';
 const APP_SHELL = [
   './',
   './index.html',
