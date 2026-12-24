@@ -207,6 +207,31 @@
     .form-field label { color:#77847a; font-size:11px; font-weight:750; }
     .form-field input, .form-field select { width:100%; border:1px solid #e1e7dd; border-radius:11px; background:#fffefa; padding:12px; color:var(--ink); min-width:0; }
     .form-help { font-size:10px; color:#a0aaa0; margin-top:1px; }
+    .voice-entry { gap:9px; }
+    .voice-controls { display:flex; align-items:center; gap:11px; flex-wrap:wrap; }
+    .voice-btn { display:inline-flex; align-items:center; gap:7px; }
+    .voice-btn.listening { background:#f7e8e3; color:#a7655d; }
+    .voice-status { color:var(--muted); font-size:11px; line-height:1.6; }
+    .voice-transcript { padding:10px 12px; border:1px solid #e5eadf; background:#f7f9f4; border-radius:11px; color:#68786b; font-size:12px; line-height:1.7; overflow-wrap:anywhere; }
+    .category-settings { grid-column:1/-1; }
+    .category-type-tabs { display:flex; gap:7px; margin:4px 0 13px; }
+    .category-type-tabs button { border:1px solid var(--line); border-radius:999px; padding:8px 15px; color:var(--muted); background:#fffefa; font-size:12px; font-weight:750; }
+    .category-type-tabs button.active { border-color:#d5e3d1; color:var(--green-dark); background:var(--green-soft); }
+    .category-add-row { display:flex; gap:9px; margin-bottom:13px; }
+    .category-add-row input { flex:1; min-width:0; border:1px solid #e1e7dd; background:#fffefa; border-radius:11px; padding:11px 12px; color:var(--ink); }
+    .category-manager-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .category-manager-row { display:flex; justify-content:space-between; align-items:center; gap:8px; min-width:0; padding:9px 10px; background:#f7f8f4; border:1px solid #edf0e9; border-radius:12px; }
+    .category-manager-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; font-weight:700; }
+    .category-manager-actions { display:flex; flex:0 0 auto; gap:3px; }
+    .category-manager-actions button { border:0; background:transparent; color:var(--muted); padding:5px 7px; border-radius:7px; font-size:11px; }
+    .category-manager-actions button:hover { background:#e9eee5; color:var(--green-dark); }
+    .category-manager-actions .category-delete:hover { background:var(--red-soft); color:#a75d55; }
+    .category-empty { padding:16px; text-align:center; color:var(--muted); font-size:12px; background:#f7f8f4; border-radius:12px; }
+    @media (max-width:720px) {
+      .category-manager-list { grid-template-columns:1fr; }
+      .category-add-row { align-items:stretch; }
+      .category-add-row button { padding:10px 12px; white-space:nowrap; }
+    }
     .form-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:20px; }
     .goal-input-row { display:flex; gap:10px; align-items:center; }
     .goal-input-row input { flex:1; min-width:0; border:1px solid #e1e7dd; border-radius:11px; padding:12px; }
@@ -474,6 +499,20 @@
         <div class="page-heading"><div><p class="eyebrow">YOUR PERSONAL NOTEBOOK</p><h2>帳本管理</h2><p class="subtext">備份、還原與管理你的本機帳本資料。</p></div></div>
         <div class="settings-grid">
           <section class="settings-card"><h3>📦 匯入／匯出帳本</h3><p>建議定期匯出 JSON 備份。換手機或換電腦時，將備份檔匯入即可還原紀錄與存款目標。</p><div class="settings-actions"><button class="primary-btn" id="exportJsonBtn">下載完整備份 JSON</button><button class="secondary-btn" id="exportCsvBtn">匯出 CSV 明細</button></div><div style="height:10px"></div><div class="settings-actions"><button class="secondary-btn" id="importJsonBtn">匯入 JSON 備份</button><button class="secondary-btn" id="importCsvBtn">匯入 CSV 明細</button></div><div class="note-box">匯入會<strong>取代目前帳本紀錄</strong>。JSON 會一併還原目標金額；CSV 僅匯入收支紀錄，保留目前目標。匯入前請先備份。</div><input type="file" id="jsonFileInput" accept=".json,application/json" hidden><input type="file" id="csvFileInput" accept=".csv,text/csv" hidden></section>
+          <section class="settings-card category-settings">
+            <h3>🏷️ 類別標籤管理</h3>
+            <p>收入與支出分類分開管理。可依自己的記帳習慣新增、修改或刪除類別。</p>
+            <div class="category-type-tabs" role="group" aria-label="選擇要管理的類別">
+              <button type="button" class="active" data-category-type="expense">支出類別</button>
+              <button type="button" data-category-type="income">收入類別</button>
+            </div>
+            <form id="categoryForm" class="category-add-row">
+              <input id="newCategoryName" type="text" maxlength="30" placeholder="輸入新類別名稱" aria-label="新類別名稱" required>
+              <button type="submit" class="primary-btn">＋ 新增類別</button>
+            </form>
+            <div id="categoryManagerList" class="category-manager-list"></div>
+            <div class="note-box">刪除已使用的類別時，原有紀錄會自動改歸到「其他支出／其他收入」或可用的其他類別，不會刪除帳目本身。</div>
+          </section>
           <section class="settings-card privacy-card"><h3>🔒 資料與隱私</h3><p>小森記帳採用本機優先設計，不建立會員、不連接雲端資料庫，也不會把帳本資料傳送到伺服器。</p><ul class="privacy-list"><li>資料保存在目前瀏覽器的本機儲存空間。</li><li>不同裝置、不同瀏覽器的資料彼此獨立。</li><li>清除瀏覽器資料或更換裝置前，請先匯出備份。</li><li>本機資料不是加密保險箱，請妥善保管裝置。</li></ul></section>
           <section class="settings-card"><h3>📱 安裝到手機／電腦</h3><p>將此工具部署至支援 HTTPS 的免費靜態網站空間後，即可安裝成 PWA，並在離線時開啟已快取的介面。</p><div class="note-box"><strong>iPhone／iPad：</strong>使用 Safari 開啟網址 → 分享 → 加入主畫面。<br><strong>Android：</strong>使用 Chrome 開啟網址 → 選單 → 安裝應用程式／加到主畫面。<br><strong>電腦：</strong>使用支援 PWA 的瀏覽器，點網址列的安裝圖示或瀏覽器選單。</div></section>
         </div>
@@ -506,7 +545,15 @@
         <div class="form-field"><label for="recordDate">日期</label><input id="recordDate" type="date" required></div>
         <div class="form-field"><label for="recordAmount">金額（NT$）</label><input id="recordAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="例如 120" required></div>
         <div class="form-field full"><label for="recordItem">項目名稱</label><input id="recordItem" type="text" maxlength="60" placeholder="例如：午餐、薪水、買菜…" required></div>
-        <div class="form-field full"><label for="recordCategory">類別</label><select id="recordCategory" required></select><span class="form-help">依照收入或支出切換常用類別。</span></div>
+        <div class="form-field full voice-entry">
+          <div class="voice-controls">
+            <button type="button" class="secondary-btn voice-btn" id="voiceInputBtn"><span id="voiceBtnIcon">🎙</span><span id="voiceBtnText">語音填寫</span></button>
+            <span class="voice-status" id="voiceStatus" role="status" aria-live="polite">說出項目與金額，辨識後可再修改。</span>
+          </div>
+          <div class="voice-transcript" id="voiceTranscript" hidden></div>
+          <span class="form-help">例如：「今天午餐牛肉麵一百二十元」。語音辨識由瀏覽器提供，部分瀏覽器可能使用線上辨識服務。</span>
+        </div>
+        <div class="form-field full"><label for="recordCategory">類別</label><select id="recordCategory" required></select><span class="form-help">可在「帳本管理」自行新增、修改或刪除類別。</span></div>
       </div>
       <div class="form-actions"><button type="button" class="quiet-btn" data-close="recordDialog">取消</button><button type="submit" class="primary-btn" id="saveRecordBtn">儲存紀錄</button></div>
     </form>
@@ -531,6 +578,10 @@
       let deferredInstallPrompt = null;
       let selectedType = 'expense';
       let recordDialogContext = { page:'overview', scrollY:0, opener:null };
+      let activeCategoryType = 'expense';
+      let speechRecognition = null;
+      let voiceListening = false;
+      let voiceHasResult = false;
 
       function localDateString(date = new Date()) {
         const y = date.getFullYear(); const m = String(date.getMonth() + 1).padStart(2, '0'); const d = String(date.getDate()).padStart(2, '0');
@@ -558,13 +609,37 @@
         if (!item || !category) return null;
         return { id: String(r.id || id()), type: r.type, date, item, category, amount: Math.round(amount), createdAt: String(r.createdAt || new Date().toISOString()) };
       }
+      function sanitizeCategoryList(values, fallback) {
+        const source = Array.isArray(values) ? values : fallback;
+        const cleaned = [...new Set(source.map(value => String(value || '').trim().slice(0,30)).filter(Boolean))];
+        return cleaned.length ? cleaned : [...fallback];
+      }
+      function normalizeCategories(source, records=[]) {
+        const saved = source && typeof source === 'object' ? source : {};
+        const categories = {
+          income: sanitizeCategoryList(saved.income, INCOME_CATEGORIES),
+          expense: sanitizeCategoryList(saved.expense, EXPENSE_CATEGORIES)
+        };
+        records.forEach(record => {
+          if (!record || !['income','expense'].includes(record.type) || !record.category) return;
+          if (!categories[record.type].includes(record.category)) categories[record.type].push(record.category);
+        });
+        return categories;
+      }
+      function getCategories(type) {
+        return data.categories?.[type] || (type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES);
+      }
+      function syncCategoriesFromRecords() {
+        data.categories = normalizeCategories(data.categories, data.records);
+      }
       function loadData() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return { version: 1, goal: 0, records: [] };
+          if (!raw) return { version: 1, goal: 0, records: [], categories: normalizeCategories(null, []) };
           const parsed = JSON.parse(raw);
-          return { version: 1, goal: Math.max(0, Number(parsed.goal) || 0), records: Array.isArray(parsed.records) ? parsed.records.map(validRecord).filter(Boolean) : [] };
-        } catch (e) { return { version: 1, goal: 0, records: [] }; }
+          const records = Array.isArray(parsed.records) ? parsed.records.map(validRecord).filter(Boolean) : [];
+          return { version: 1, goal: Math.max(0, Number(parsed.goal) || 0), records, categories: normalizeCategories(parsed.categories, records) };
+        } catch (e) { return { version: 1, goal: 0, records: [], categories: normalizeCategories(null, []) }; }
       }
       function saveData() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); return true; }
@@ -583,7 +658,7 @@
         return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       }
       function categoryColor(category) {
-        const cats = [...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES]; const i = Math.max(0, cats.indexOf(category)); return PALETTE[i % PALETTE.length];
+        const cats = allCategories(); const i = Math.max(0, cats.indexOf(category)); return PALETTE[i % PALETTE.length];
       }
       function iconFor(r) { return r.type === 'income' ? '↗' : ({'餐飲':'🍚','交通':'🚲','日用品':'🧺','購物':'🛍️','居家':'🏡','家庭':'🌷','娛樂':'🎈','醫療':'🌿','教育':'📚','帳單':'🧾','旅遊':'🚃'}[r.category] || '✿'); }
       function navigate(page) {
@@ -674,7 +749,7 @@
         const recent = [...data.records].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt)).slice(0,5);
         $('recentList').innerHTML = recent.length ? recent.map(r=>recordRowHTML(r)).join('') : '<div class="empty-state"><div class="empty-icon">🍃</div>目前還沒有紀錄，從今天的第一筆開始吧！</div>';
       }
-      function allCategories() { return [...new Set([...data.records.map(r=>r.category),...INCOME_CATEGORIES,...EXPENSE_CATEGORIES])].sort((a,b)=>a.localeCompare(b,'zh-Hant')); }
+      function allCategories() { return [...new Set([...(data.categories?.income||INCOME_CATEGORIES),...(data.categories?.expense||EXPENSE_CATEGORIES),...data.records.map(r=>r.category)])].sort((a,b)=>a.localeCompare(b,'zh-Hant')); }
       function renderCategoryFilter() {
         const sel=$('categoryFilter'); const current=sel.value||'all';
         sel.innerHTML='<option value="all">全部類別</option>'+allCategories().map(c=>`<option value="${escapeText(c)}">${escapeText(c)}</option>`).join('');
@@ -696,11 +771,12 @@
         renderOverview();
         renderAnalytics();
         renderSavings();
+        renderCategoryManager();
         if ($('page-ledger').classList.contains('active')) renderLedger();
       }
 
       function populateCategorySelect(type, value='') {
-        const categories=type==='income'?INCOME_CATEGORIES:EXPENSE_CATEGORIES;
+        const categories=getCategories(type);
         $('recordCategory').innerHTML=categories.map(c=>`<option value="${escapeText(c)}">${escapeText(c)}</option>`).join('');
         if (value && !categories.includes(value)) { const opt=document.createElement('option'); opt.value=value; opt.textContent=value; $('recordCategory').append(opt); }
         if (value) $('recordCategory').value=value;
@@ -710,7 +786,208 @@
         document.querySelectorAll('.type-switch button').forEach(b=>b.classList.toggle('active',b.dataset.type===type));
         populateCategorySelect(type);
       }
+      function renderCategoryManager() {
+        document.querySelectorAll('[data-category-type]').forEach(button => button.classList.toggle('active', button.dataset.categoryType === activeCategoryType));
+        const list = getCategories(activeCategoryType);
+        $('categoryManagerList').innerHTML = list.length ? list.map(category => \`<div class="category-manager-row"><span class="category-manager-name" title="\${escapeText(category)}">\${escapeText(category)}</span><span class="category-manager-actions"><button type="button" data-category-edit="\${escapeText(category)}">修改</button><button type="button" class="category-delete" data-category-delete="\${escapeText(category)}">刪除</button></span></div>\`).join('') : '<div class="category-empty">尚未建立類別</div>';
+      }
+      function addCategory(name) {
+        const value = String(name || '').trim();
+        if (!value) { showToast('請輸入類別名稱'); return false; }
+        if (value.length > 30) { showToast('類別名稱最多 30 個字'); return false; }
+        if (getCategories(activeCategoryType).some(category => category.toLowerCase() === value.toLowerCase())) { showToast('這個類別已經存在'); return false; }
+        data.categories[activeCategoryType].push(value);
+        saveData(); renderCategoryManager(); refreshAll(); showToast('已新增類別');
+        return true;
+      }
+      function renameCategory(oldName) {
+        const value = window.prompt('請輸入新的類別名稱', oldName);
+        if (value === null) return;
+        const next = value.trim();
+        if (!next) { showToast('類別名稱不能空白'); return; }
+        if (next.length > 30) { showToast('類別名稱最多 30 個字'); return; }
+        if (getCategories(activeCategoryType).some(category => category !== oldName && category.toLowerCase() === next.toLowerCase())) { showToast('這個類別已經存在'); return; }
+        data.categories[activeCategoryType] = getCategories(activeCategoryType).map(category => category === oldName ? next : category);
+        data.records.forEach(record => { if (record.type === activeCategoryType && record.category === oldName) record.category = next; });
+        saveData(); renderCategoryManager(); refreshAll(); showToast('類別名稱與相關紀錄已更新');
+      }
+      function deleteCategory(category) {
+        const categories = getCategories(activeCategoryType);
+        if (categories.length <= 1) { showToast('至少要保留一個類別'); return; }
+        const fallbackName = activeCategoryType === 'income' ? '其他收入' : '其他支出';
+        const fallback = categories.find(name => name !== category && name === fallbackName) || categories.find(name => name !== category);
+        const related = data.records.filter(record => record.type === activeCategoryType && record.category === category);
+        const message = related.length
+          ? \`「\${category}」已有 \${related.length} 筆紀錄。刪除後會將這些紀錄改歸到「\${fallback}」，帳目不會刪除。確定刪除嗎？\`
+          : \`確定刪除「\${category}」這個類別嗎？\`;
+        if (!window.confirm(message)) return;
+        data.categories[activeCategoryType] = categories.filter(name => name !== category);
+        related.forEach(record => { record.category = fallback; });
+        saveData(); renderCategoryManager(); refreshAll();
+        showToast(related.length ? \`已刪除類別，並移轉 \${related.length} 筆紀錄\` : '類別已刪除');
+      }
+      function chineseNumberValue(value) {
+        const digits = {'零':0,'〇':0,'一':1,'二':2,'兩':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+        const text = String(value || '');
+        if (!/[十百千萬億]/.test(text)) return Number([...text].map(char => digits[char] ?? '').join(''));
+        const smallUnits = {'十':10,'百':100,'千':1000};
+        const bigUnits = {'萬':10000,'億':100000000};
+        let total = 0, section = 0, number = 0;
+        for (const char of text) {
+          if (Object.prototype.hasOwnProperty.call(digits, char)) number = digits[char];
+          else if (smallUnits[char]) { section += (number || 1) * smallUnits[char]; number = 0; }
+          else if (bigUnits[char]) { section += number; total += (section || 1) * bigUnits[char]; section = 0; number = 0; }
+        }
+        return total + section + number;
+      }
+      function parseSpeechAmount(transcript) {
+        const text = String(transcript || '').replace(/[０-９]/g, char => String.fromCharCode(char.charCodeAt(0) - 0xFEE0));
+        let match = text.match(/([零〇一二兩三四五六七八九十百千萬億]+)\\s*(?:新臺幣|新台幣|台幣|元|塊(?:錢)?|圓)/);
+        if (match) return { amount: chineseNumberValue(match[1]), raw: match[0] };
+        match = text.match(/([0-9][0-9,，]*(?:\\.[0-9]+)?)\\s*(?:新臺幣|新台幣|台幣|元|塊(?:錢)?|圓)/);
+        if (match) return { amount: Number(match[1].replace(/[,，]/g,'')), raw: match[0] };
+        match = text.match(/([0-9][0-9,，]*)\\s*$/);
+        if (match) return { amount: Number(match[1].replace(/[,，]/g,'')), raw: match[0] };
+        return null;
+      }
+      function guessRecordType(transcript) {
+        return /(薪水|薪資|獎金|年終|兼職|接案|退款|退費|收到|領到|利息|股利|分紅|入帳|收入|賣出|收款)/.test(transcript) ? 'income' : 'expense';
+      }
+      function guessCategory(transcript, type) {
+        const categories = getCategories(type);
+        const direct = categories.find(category => transcript.includes(category));
+        if (direct) return direct;
+        const incomeHints = {
+          '薪資':['薪水','薪資','月薪','底薪'],
+          '獎金':['獎金','年終','績效獎金'],
+          '兼職收入':['兼職','接案','打工','外快'],
+          '投資／利息':['利息','股利','配息','股息','基金'],
+          '退款':['退款','退費','退貨','退錢']
+        };
+        const expenseHints = {
+          '餐飲':['早餐','午餐','晚餐','宵夜','吃','餐','飲料','咖啡','便當','牛肉麵','麵','飯','外送'],
+          '交通':['捷運','公車','計程車','高鐵','火車','加油','停車','車資','交通'],
+          '日用品':['衛生紙','洗衣','清潔用品','洗髮','沐浴','牙膏','日用品'],
+          '購物':['購物','衣服','鞋子','鞋','包包','網購','買'],
+          '居家':['家具','家電','修繕','水龍頭','居家','裝潢'],
+          '家庭':['家庭','小孩','孩子','家用'],
+          '娛樂':['電影','遊戲','唱歌','展覽','娛樂'],
+          '醫療':['看醫生','診所','醫院','藥','掛號','醫療'],
+          '教育':['學費','補習','課程','書籍','教材','教育'],
+          '帳單':['電費','水費','瓦斯','網路費','電話費','手機費','帳單'],
+          '旅遊':['旅遊','住宿','飯店','機票','民宿','旅行']
+        };
+        const hints = type === 'income' ? incomeHints : expenseHints;
+        for (const [category, words] of Object.entries(hints)) {
+          if (categories.includes(category) && words.some(word => transcript.includes(word))) return category;
+        }
+        return categories.find(category => category.includes('其他')) || categories[0];
+      }
+      function cleanSpokenItem(transcript, amountInfo) {
+        let item = String(transcript || '');
+        if (amountInfo?.raw) item = item.replace(amountInfo.raw, ' ');
+        item = item
+          .replace(/^(?:請幫我|幫我|我想|我要|請|幫忙)\\s*/,'')
+          .replace(/(?:記一筆|記帳|記錄一筆|紀錄一筆|新增紀錄)/g,' ')
+          .replace(/(?:今天早上|今天下午|今天晚上|今天|今日|昨天|昨日|前天|今早|昨晚)/g,' ')
+          .replace(/(?:花了|花費|買了|買|支付|付了|消費|支出|收入|收到|領到|賺了|入帳|存入|記下)/g,' ')
+          .replace(/(?:新臺幣|新台幣|台幣|元|塊錢|塊|圓|總共|共計|金額|是)/g,' ')
+          .replace(/[，,。.!！?？]/g,' ')
+          .replace(/\\s+/g,' ').trim();
+        return item.slice(0,60);
+      }
+      function applyVoiceTranscript(transcript) {
+        const text = String(transcript || '').trim();
+        if (!text) { $('voiceStatus').textContent = '沒有辨識到內容，請再試一次。'; return; }
+        voiceHasResult = true;
+        $('voiceTranscript').textContent = \`辨識內容：「\${text}」\`;
+        $('voiceTranscript').hidden = false;
+        const type = guessRecordType(text);
+        setRecordType(type);
+        const amountInfo = parseSpeechAmount(text);
+        if (amountInfo && Number.isFinite(amountInfo.amount) && amountInfo.amount > 0) $('recordAmount').value = Math.round(amountInfo.amount);
+        const item = cleanSpokenItem(text, amountInfo);
+        if (item) $('recordItem').value = item;
+        const category = guessCategory(text, type);
+        if (category) $('recordCategory').value = category;
+        $('voiceStatus').textContent = '辨識完成！請核對項目、金額與分類，再自行儲存。';
+        showToast(amountInfo ? '已填入語音辨識結果，請確認後儲存' : '已辨識語音，請手動補上金額並確認');
+      }
+      function updateVoiceButton() {
+        $('voiceInputBtn').classList.toggle('listening', voiceListening);
+        $('voiceBtnIcon').textContent = voiceListening ? '■' : '🎙';
+        $('voiceBtnText').textContent = voiceListening ? '停止辨識' : '語音填寫';
+      }
+      function stopVoiceInput() {
+        const current = speechRecognition;
+        speechRecognition = null;
+        voiceListening = false;
+        updateVoiceButton();
+        if (current) { try { current.abort(); } catch (error) {} }
+      }
+      function startVoiceInput() {
+        const SpeechAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechAPI) {
+          $('voiceStatus').textContent = '目前瀏覽器不支援語音辨識，請改用鍵盤輸入。';
+          showToast('此瀏覽器尚不支援語音辨識，建議改用最新版 Chrome 或 Edge');
+          return;
+        }
+        if (voiceListening && speechRecognition) {
+          $('voiceStatus').textContent = '正在整理語音結果…';
+          try { speechRecognition.stop(); } catch (error) {}
+          return;
+        }
+        let recognition;
+        try { recognition = new SpeechAPI(); }
+        catch (error) { showToast('無法啟動語音辨識，請改用手動輸入'); return; }
+        recognition.lang = 'zh-TW';
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        voiceHasResult = false;
+        $('voiceTranscript').hidden = true;
+        $('voiceTranscript').textContent = '';
+        $('voiceStatus').textContent = '正在聆聽，請自然說出項目與金額…';
+        speechRecognition = recognition;
+        voiceListening = true;
+        updateVoiceButton();
+        recognition.onresult = event => {
+          const transcript = Array.from(event.results || []).map(result => result[0]?.transcript || '').join('').trim();
+          if (transcript) applyVoiceTranscript(transcript);
+        };
+        recognition.onerror = event => {
+          const messages = {
+            'not-allowed':'尚未取得麥克風權限，請在瀏覽器允許使用麥克風。',
+            'service-not-allowed':'瀏覽器未允許使用語音辨識服務。',
+            'audio-capture':'找不到可用的麥克風。',
+            'no-speech':'沒有收到語音，請靠近麥克風再試一次。',
+            'network':'語音辨識服務連線失敗，請檢查網路後重試。'
+          };
+          $('voiceStatus').textContent = messages[event.error] || '語音辨識發生問題，請再試一次或改用手動輸入。';
+          if (event.error !== 'no-speech') showToast($('voiceStatus').textContent);
+        };
+        recognition.onend = () => {
+          if (speechRecognition !== recognition) return;
+          speechRecognition = null;
+          voiceListening = false;
+          updateVoiceButton();
+          if (!voiceHasResult && $('voiceStatus').textContent.includes('正在')) $('voiceStatus').textContent = '尚未取得辨識內容，請再試一次。';
+        };
+        try { recognition.start(); }
+        catch (error) {
+          speechRecognition = null;
+          voiceListening = false;
+          updateVoiceButton();
+          $('voiceStatus').textContent = '無法啟動麥克風，請確認瀏覽器權限。';
+          showToast('無法啟動麥克風，請確認權限設定');
+        }
+      }
       function openRecordDialog(record=null) {
+        stopVoiceInput();
+        voiceHasResult = false;
+        $('voiceTranscript').hidden = true;
+        $('voiceTranscript').textContent = '';
+        $('voiceStatus').textContent = '說出項目與金額，辨識後可再修改。';
         recordDialogContext = {
           page: document.querySelector('.page.active')?.id.replace('page-','') || 'overview',
           scrollY: window.scrollY,
@@ -755,7 +1032,7 @@
         const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
       }
       function exportJSON() {
-        const backup={ app:'小森記帳', version:1, exportedAt:new Date().toISOString(), goal:data.goal, records:data.records };
+        const backup={ app:'小森記帳', version:1, exportedAt:new Date().toISOString(), goal:data.goal, records:data.records, categories:data.categories };
         downloadBlob(new Blob([JSON.stringify(backup,null,2)],{type:'application/json;charset=utf-8'}),`小森記帳備份_${localDateString()}.json`); showToast('JSON 備份已下載');
       }
       function csvEscape(value) { const s=String(value??''); return /[",\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s; }
@@ -777,7 +1054,7 @@
           try { const parsed=JSON.parse(String(reader.result)); const records=Array.isArray(parsed.records)?parsed.records.map(validRecord).filter(Boolean):null;
             if(!records) throw new Error('找不到 records 紀錄欄位');
             if(!window.confirm(`即將匯入 ${records.length} 筆紀錄，並取代目前的 ${data.records.length} 筆紀錄。是否繼續？`)) return;
-            data={version:1,goal:Math.max(0,Number(parsed.goal)||0),records}; saveData(); refreshAll(); showToast(`成功匯入 ${records.length} 筆紀錄`);
+            data={version:1,goal:Math.max(0,Number(parsed.goal)||0),records,categories:normalizeCategories(parsed.categories,records)}; saveData(); refreshAll(); renderCategoryManager(); showToast(`成功匯入 ${records.length} 筆紀錄`);
           } catch(e) { showToast('匯入失敗：檔案格式不正確或內容有誤'); }
           $('jsonFileInput').value='';
         }; reader.onerror=()=>showToast('讀取檔案失敗'); reader.readAsText(file,'utf-8');
@@ -789,7 +1066,7 @@
             if(Object.values(idx).some(i=>i<0)) throw new Error('invalid header');
             const imported=rows.slice(1).map(cols=>validRecord({date:cols[idx.date],type:cols[idx.type]==='收入'?'income':cols[idx.type]==='支出'?'expense':'',item:cols[idx.item],category:cols[idx.category],amount:cols[idx.amount]})).filter(Boolean);
             if(!window.confirm(`CSV 中辨識到 ${imported.length} 筆有效紀錄，匯入後會取代目前的 ${data.records.length} 筆紀錄。是否繼續？`)) return;
-            data.records=imported; saveData(); refreshAll(); showToast(`成功匯入 ${imported.length} 筆紀錄（目標金額維持不變）`);
+            data.records=imported; syncCategoriesFromRecords(); saveData(); refreshAll(); renderCategoryManager(); showToast(`成功匯入 ${imported.length} 筆紀錄（目標金額維持不變）`);
           } catch(e) { showToast('匯入失敗：請使用小森記帳匯出的 CSV 格式'); }
           $('csvFileInput').value='';
         }; reader.onerror=()=>showToast('讀取檔案失敗'); reader.readAsText(file,'utf-8');
@@ -805,6 +1082,10 @@
       $('editGoalBtn').addEventListener('click',()=>{ $('goalAmountInput').value=data.goal||''; $('goalDialog').showModal(); setTimeout(()=>$('goalAmountInput').focus(),50); });
       $('goalForm').addEventListener('submit',e=>{ e.preventDefault(); const input=$('goalAmountInput'); if(input.value===''||Number(input.value)<0){input.focus();return;} setGoal(input.value); $('goalDialog').close(); });
       document.querySelectorAll('.type-switch button').forEach(btn=>btn.addEventListener('click',()=>setRecordType(btn.dataset.type)));
+      $('voiceInputBtn').addEventListener('click',startVoiceInput);
+      $('categoryForm').addEventListener('submit',e=>{ e.preventDefault(); const input=$('newCategoryName'); if(addCategory(input.value)) input.value=''; });
+      document.querySelectorAll('[data-category-type]').forEach(btn=>btn.addEventListener('click',()=>{ activeCategoryType=btn.dataset.categoryType; renderCategoryManager(); }));
+      $('recordDialog').addEventListener('close',stopVoiceInput);
       $('recordForm').addEventListener('submit',e=>{
         e.preventDefault(); const amount=Number($('recordAmount').value); const item=$('recordItem').value.trim();
         if(!item||!Number.isFinite(amount)||amount<=0){showToast('請填寫項目名稱與大於 0 的金額');return;}
@@ -812,6 +1093,7 @@
         if(!record){showToast('請確認日期、項目、類別與金額');return;}
         const index=data.records.findIndex(r=>r.id===record.id); if(index>=0)data.records[index]=record;else data.records.push(record);
         saveData();
+        stopVoiceInput();
         $('recordDialog').close();
         refreshAll();
         // Keep the user on the page where the add/edit dialog was opened.
@@ -820,7 +1102,16 @@
         showToast(index>=0?'紀錄已更新':'新增紀錄成功');
       });
       document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>$(btn.dataset.close).close()));
-      document.addEventListener('click',e=>{ const edit=e.target.closest('[data-edit]'); const del=e.target.closest('[data-delete]'); if(edit)editRecord(edit.dataset.edit); if(del)deleteRecord(del.dataset.delete); });
+      document.addEventListener('click',e=>{
+        const categoryEdit=e.target.closest('[data-category-edit]');
+        const categoryDelete=e.target.closest('[data-category-delete]');
+        const edit=e.target.closest('[data-edit]');
+        const del=e.target.closest('[data-delete]');
+        if(categoryEdit) renameCategory(categoryEdit.dataset.categoryEdit);
+        if(categoryDelete) deleteCategory(categoryDelete.dataset.categoryDelete);
+        if(edit)editRecord(edit.dataset.edit);
+        if(del)deleteRecord(del.dataset.delete);
+      });
       ['searchInput','typeFilter','categoryFilter','fromDate','toDate'].forEach(id=>$(id).addEventListener(id==='searchInput'?'input':'change',renderLedger));
       $('clearFiltersBtn').addEventListener('click',()=>{ $('searchInput').value=''; $('typeFilter').value='all'; $('categoryFilter').value='all'; $('fromDate').value=''; $('toDate').value=''; renderLedger(); });
       $('exportJsonBtn').addEventListener('click',exportJSON); $('exportCsvBtn').addEventListener('click',exportCSV);
@@ -829,7 +1120,7 @@
       window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredInstallPrompt=e; document.body.classList.add('install-available'); $('installBtn').hidden=false; });
       $('installBtn').addEventListener('click',async()=>{ if(!deferredInstallPrompt)return; deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt=null; $('installBtn').hidden=true; });
       if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
-      renderOverview(); renderAnalytics(); renderSavings(); renderLedger();
+      renderOverview(); renderAnalytics(); renderSavings(); renderLedger(); renderCategoryManager();
     })();
   </script>
 </body>
