@@ -789,7 +789,7 @@
       function renderCategoryManager() {
         document.querySelectorAll('[data-category-type]').forEach(button => button.classList.toggle('active', button.dataset.categoryType === activeCategoryType));
         const list = getCategories(activeCategoryType);
-        $('categoryManagerList').innerHTML = list.length ? list.map(category => \`<div class="category-manager-row"><span class="category-manager-name" title="\${escapeText(category)}">\${escapeText(category)}</span><span class="category-manager-actions"><button type="button" data-category-edit="\${escapeText(category)}">修改</button><button type="button" class="category-delete" data-category-delete="\${escapeText(category)}">刪除</button></span></div>\`).join('') : '<div class="category-empty">尚未建立類別</div>';
+        $('categoryManagerList').innerHTML = list.length ? list.map(category => `<div class="category-manager-row"><span class="category-manager-name" title="${escapeText(category)}">${escapeText(category)}</span><span class="category-manager-actions"><button type="button" data-category-edit="${escapeText(category)}">修改</button><button type="button" class="category-delete" data-category-delete="${escapeText(category)}">刪除</button></span></div>`).join('') : '<div class="category-empty">尚未建立類別</div>';
       }
       function addCategory(name) {
         const value = String(name || '').trim();
@@ -818,13 +818,13 @@
         const fallback = categories.find(name => name !== category && name === fallbackName) || categories.find(name => name !== category);
         const related = data.records.filter(record => record.type === activeCategoryType && record.category === category);
         const message = related.length
-          ? \`「\${category}」已有 \${related.length} 筆紀錄。刪除後會將這些紀錄改歸到「\${fallback}」，帳目不會刪除。確定刪除嗎？\`
-          : \`確定刪除「\${category}」這個類別嗎？\`;
+          ? `「${category}」已有 ${related.length} 筆紀錄。刪除後會將這些紀錄改歸到「${fallback}」，帳目不會刪除。確定刪除嗎？`
+          : `確定刪除「${category}」這個類別嗎？`;
         if (!window.confirm(message)) return;
         data.categories[activeCategoryType] = categories.filter(name => name !== category);
         related.forEach(record => { record.category = fallback; });
         saveData(); renderCategoryManager(); refreshAll();
-        showToast(related.length ? \`已刪除類別，並移轉 \${related.length} 筆紀錄\` : '類別已刪除');
+        showToast(related.length ? `已刪除類別，並移轉 ${related.length} 筆紀錄` : '類別已刪除');
       }
       function chineseNumberValue(value) {
         const digits = {'零':0,'〇':0,'一':1,'二':2,'兩':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
@@ -842,11 +842,11 @@
       }
       function parseSpeechAmount(transcript) {
         const text = String(transcript || '').replace(/[０-９]/g, char => String.fromCharCode(char.charCodeAt(0) - 0xFEE0));
-        let match = text.match(/([零〇一二兩三四五六七八九十百千萬億]+)\\s*(?:新臺幣|新台幣|台幣|元|塊(?:錢)?|圓)/);
+        let match = text.match(/([零〇一二兩三四五六七八九十百千萬億]+)\s*(?:新臺幣|新台幣|台幣|元|塊(?:錢)?|圓)/);
         if (match) return { amount: chineseNumberValue(match[1]), raw: match[0] };
-        match = text.match(/([0-9][0-9,，]*(?:\\.[0-9]+)?)\\s*(?:新臺幣|新台幣|台幣|元|塊(?:錢)?|圓)/);
+        match = text.match(/([0-9][0-9,，]*(?:\.[0-9]+)?)\s*(?:新臺幣|新台幣|台幣|元|塊(?:錢)?|圓)/);
         if (match) return { amount: Number(match[1].replace(/[,，]/g,'')), raw: match[0] };
-        match = text.match(/([0-9][0-9,，]*)\\s*$/);
+        match = text.match(/([0-9][0-9,，]*)\s*$/);
         if (match) return { amount: Number(match[1].replace(/[,，]/g,'')), raw: match[0] };
         return null;
       }
@@ -887,20 +887,20 @@
         let item = String(transcript || '');
         if (amountInfo?.raw) item = item.replace(amountInfo.raw, ' ');
         item = item
-          .replace(/^(?:請幫我|幫我|我想|我要|請|幫忙)\\s*/,'')
+          .replace(/^(?:請幫我|幫我|我想|我要|請|幫忙)\s*/,'')
           .replace(/(?:記一筆|記帳|記錄一筆|紀錄一筆|新增紀錄)/g,' ')
           .replace(/(?:今天早上|今天下午|今天晚上|今天|今日|昨天|昨日|前天|今早|昨晚)/g,' ')
           .replace(/(?:花了|花費|買了|買|支付|付了|消費|支出|收入|收到|領到|賺了|入帳|存入|記下)/g,' ')
           .replace(/(?:新臺幣|新台幣|台幣|元|塊錢|塊|圓|總共|共計|金額|是)/g,' ')
           .replace(/[，,。.!！?？]/g,' ')
-          .replace(/\\s+/g,' ').trim();
+          .replace(/\s+/g,' ').trim();
         return item.slice(0,60);
       }
       function applyVoiceTranscript(transcript) {
         const text = String(transcript || '').trim();
         if (!text) { $('voiceStatus').textContent = '沒有辨識到內容，請再試一次。'; return; }
         voiceHasResult = true;
-        $('voiceTranscript').textContent = \`辨識內容：「\${text}」\`;
+        $('voiceTranscript').textContent = `辨識內容：「${text}」`;
         $('voiceTranscript').hidden = false;
         const type = guessRecordType(text);
         setRecordType(type);
