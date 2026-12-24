@@ -883,13 +883,29 @@
         }
         return categories.find(category => category.includes('其他')) || categories[0];
       }
+      function parseSpokenDate(transcript, baseDate = new Date()) {
+        const text = String(transcript || '').replace(/\s+/g, '');
+        const relativeDates = [
+          { pattern: /大前天/, offset: -3 },
+          { pattern: /前天|前日/, offset: -2 },
+          { pattern: /昨天|昨日/, offset: -1 },
+          { pattern: /今天|今日/, offset: 0 },
+          { pattern: /明天|明日/, offset: 1 },
+          { pattern: /後天/, offset: 2 }
+        ];
+        const matched = relativeDates.find(entry => entry.pattern.test(text));
+        if (!matched) return '';
+        const date = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+        date.setDate(date.getDate() + matched.offset);
+        return localDateString(date);
+      }
       function cleanSpokenItem(transcript, amountInfo) {
         let item = String(transcript || '');
         if (amountInfo?.raw) item = item.replace(amountInfo.raw, ' ');
         item = item
           .replace(/^(?:請幫我|幫我|我想|我要|請|幫忙)\s*/,'')
           .replace(/(?:記一筆|記帳|記錄一筆|紀錄一筆|新增紀錄)/g,' ')
-          .replace(/(?:今天早上|今天下午|今天晚上|今天|今日|昨天|昨日|前天|今早|昨晚)/g,' ')
+          .replace(/(?:大前天|前天|前日|昨天|昨日|今天早上|今天下午|今天晚上|今天|今日|明天|明日|後天|今早|昨晚)/g,' ')
           .replace(/(?:花了|花費|買了|買|支付|付了|消費|支出|收入|收到|領到|賺了|入帳|存入|記下)/g,' ')
           .replace(/(?:新臺幣|新台幣|台幣|元|塊錢|塊|圓|總共|共計|金額|是)/g,' ')
           .replace(/[，,。.!！?？]/g,' ')
@@ -902,6 +918,8 @@
         voiceHasResult = true;
         $('voiceTranscript').textContent = `辨識內容：「${text}」`;
         $('voiceTranscript').hidden = false;
+        const spokenDate = parseSpokenDate(text);
+        if (spokenDate) $('recordDate').value = spokenDate;
         const type = guessRecordType(text);
         setRecordType(type);
         const amountInfo = parseSpeechAmount(text);
@@ -910,7 +928,9 @@
         if (item) $('recordItem').value = item;
         const category = guessCategory(text, type);
         if (category) $('recordCategory').value = category;
-        $('voiceStatus').textContent = '辨識完成！請核對項目、金額與分類，再自行儲存。';
+        $('voiceStatus').textContent = spokenDate
+          ? `辨識完成！已填入日期 ${spokenDate}，請核對項目、金額與分類後自行儲存。`
+          : '辨識完成！請核對項目、金額與分類，再自行儲存。';
         showToast(amountInfo ? '已填入語音辨識結果，請確認後儲存' : '已辨識語音，請手動補上金額並確認');
       }
       function updateVoiceButton() {
